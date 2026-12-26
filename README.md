@@ -38,9 +38,9 @@
 | :--- | :--- |
 | **口型、拟音、配乐割裂** | 采用 MiniMax-H3 原生三段式 Prompt（画面动作 + 中文口型 `<d>[Chinese]</d>` + 环境拟音 + 背景配乐），单镜 ~5.17 秒一次生成立体声成片 |
 | **跨镜头脸崩、换装、变声** | **三重防漂移锁**：固定角色资产卡（`S1/S2` 英文外貌+声线锚点）+ 尾帧定格描写 + `use_prev_last_frame` 物理尾帧链式传图（I2VA） |
-| **切场时上一幕背景残留** | 严格区分同场景续演（`use_prev_last_frame: true` + `<Picture 1>`）与跨场新开（`false`），拼接时仅对衔接镜智能裁去 `0.042s` 去重帧 |
+| **切场时上一幕背景残留** | 严格区分同场景续演（`use_prev_last_frame: true` + `<Picture 1>`）与跨场新开（`false`），拼接时仅对衔接镜裁去源视频一帧（24 fps 下约 0.042 秒） |
 | **A100 跑完 1 小时才发现写错** | 零依赖本地质检脚本 `validate_and_export.py`，提交 GPU 前自动拦截三段式缺漏、切场冲突、中文台词超字数（防 5 秒念不完） |
-| **单镜不满意被迫整部重跑** | Colab 脚本原生支持 **断点续跑**（`SKIP_EXISTING`）与 **单镜改 Seed 定向重绘**（`ONLY_IDS = ["ep02_s03"]`），改完自动重拼全剧 |
+| **单镜不满意被迫整部重跑** | Colab 脚本原生支持 **断点续跑**（`SKIP_EXISTING`）与 **单镜改 Seed 定向重绘**（`ONLY_IDS = ["ep02_s03"]`），注意下游尾帧依赖，详见第 3 步 |
 | **写分镜与英文 Prompt 门槛高** | 内置开箱即用的 **AI Agent Skill**（`minimax-drama-generator`）+ 抖音爆款编剧 Prompt + 运镜光影音效英文词库，丢进小说自动产出全套工程 |
 
 ---
@@ -65,14 +65,14 @@ flowchart LR
 
 | 编号 | 剧名 & 高能反转 | 题材 / 画幅 | 规格 | 工程直达 |
 | :---: | :--- | :---: | :---: | :---: |
-| **Demo** | **《卖水果不伤心》**<br>拜金前女友嘲讽男主摆摊卖水果，劳斯莱斯管家当场鞠躬揭晓千亿果园继承人身份 | 反转爽剧 · 16:9 横屏 | 4 镜 (~21s) | [剧本](projects/demo_fruit_drama/01_剧本.md) · [JSON](projects/demo_fruit_drama/episodes.json) |
-| **EP01** | **《亡妻的“99元A货”竟值1180万》**<br>典当亡妻“拼夕夕假包”验出千万真顶奢，改娶清白老实妻后反而在豪宅崩溃怀念亡妻 | 人性伦理 · 9:16 竖屏 | 12 镜 (~62s) | [剧本](projects/ep01_fake_luxury_bag/01_剧本.md) · [JSON](projects/ep01_fake_luxury_bag/episodes.json) |
-| **EP02** | **《百亿死对头困死货梯，门外竟是共同杀手》**<br>80 亿商战死对头困梯 68 小时血手印和解，撬门闯入的竟是二人各自买凶雇来的同一伙杀手 | 都市悬疑 · 9:16 竖屏 | 12 镜 (~62s) | [剧本](projects/ep02_elevator_interlopers/01_剧本.md) · [JSON](projects/ep02_elevator_interlopers/episodes.json) |
-| **EP03** | **《装傻保洁阿姨，半小时逼疯恶意裁员HR总监》**<br>12 亿新资方女董穿保洁服暗访，一哭二闹逼疯冷血 HR 自掏 5 万跪求离开，反手亮身份开除 | 职场爽剧 · 9:16 竖屏 | 12 镜 (~62s) | [剧本](projects/ep03_harmless_cleaner/01_剧本.md) · [JSON](projects/ep03_harmless_cleaner/episodes.json) |
-| **EP04** | **《暴雨民宿三个陌生人，我竟帮通缉犯抓了无辜者》**<br>暴雨夜众人联手抓了吓跑的瘦子，天亮特警破门：整晚温柔倒姜茶的灰衣大哥才是 A 级逃犯 | 暴雪山庄 · 9:16 竖屏 | 12 镜 (~62s) | [剧本](projects/ep04_three_strangers_rain/01_剧本.md) · [JSON](projects/ep04_three_strangers_rain/episodes.json) |
-| **EP05** | **《控制狂老公空难身亡，我独享30亿狂欢59分钟后门开了》**<br>砸碎定位镯换红裙狂欢 59 分钟，改签生还的老公推门冷笑，她心梗离世反上热搜“喜极而亡” | 暗黑伦理 · 9:16 竖屏 | 12 镜 (~62s) | [剧本](projects/ep05_one_hour_freedom/01_剧本.md) · [JSON](projects/ep05_one_hour_freedom/episodes.json) |
-| **EP06** | **《绑架欠薪黑心老板独子，三天后我倒贴20万求他领走》**<br>讨薪程序员绑走 8 岁熊孩子反被折磨到倒贴 20 万求爹领走，次日娃偷按爹指纹转回百万 | 荒诞喜剧 · 9:16 竖屏 | 12 镜 (~62s) | [剧本](projects/ep06_red_chief_ransom/01_剧本.md) · [JSON](projects/ep06_red_chief_ransom/episodes.json) |
-| **EP07** | **《被黑心老板逼跳28楼，我绝地反杀赢回千万，法医却说那是坠楼前0.3秒的幻觉》**<br>奇迹抓外机逃生、送仇人入狱、拥抱妻子瞬间白光炸裂——一切皆为 0.3 秒幻觉，死攥 U 盘终成绝杀 | 烧脑悬疑 · 9:16 竖屏 | 12 镜 (~62s) | [剧本](projects/ep07_rooftop_zero_three_sec/01_剧本.md) · [JSON](projects/ep07_rooftop_zero_three_sec/episodes.json) |
+| **Demo** | **《卖水果不伤心》**<br>红裙女嘲讽男主摆摊卖水果，豪车里的管家当场鞠躬揭晓千亿果园继承人身份 | 反转爽剧 · 864×480 横屏 | 4 镜 (~20.7s) | [剧本](projects/demo_fruit_drama/01_剧本.md) · [JSON](projects/demo_fruit_drama/episodes.json) |
+| **EP01** | **《亡妻的“99元A货”竟值1180万》**<br>典当亡妻“拼夕夕假包”验出千万真顶奢，改娶清白老实妻后反而在豪宅崩溃怀念亡妻 | 人性伦理 · 480×864 竖屏 | 12 镜 (~62s) | [剧本](projects/ep01_fake_luxury_bag/01_剧本.md) · [JSON](projects/ep01_fake_luxury_bag/episodes.json) |
+| **EP02** | **《百亿死对头困死货梯，门外竟是共同杀手》**<br>80 亿商战死对头困梯 58 小时血手印和解，撬门闯入的竟是二人各自买凶雇来的同一伙杀手 | 都市悬疑 · 480×864 竖屏 | 12 镜 (~62s) | [剧本](projects/ep02_elevator_interlopers/01_剧本.md) · [JSON](projects/ep02_elevator_interlopers/episodes.json) |
+| **EP03** | **《装傻保洁阿姨，半小时逼疯恶意裁员HR总监》**<br>12 亿新资方女董穿保洁服暗访，一哭二闹逼疯冷血 HR 自掏 5 万跪求离开，反手亮身份开除 | 职场爽剧 · 480×864 竖屏 | 12 镜 (~62s) | [剧本](projects/ep03_harmless_cleaner/01_剧本.md) · [JSON](projects/ep03_harmless_cleaner/episodes.json) |
+| **EP04** | **《暴雨民宿三个陌生人，我竟帮通缉犯抓了无辜者》**<br>暴雨夜众人联手抓了吓跑的瘦子，天亮特警破门：临走还夸姜茶好喝的灰衣大哥才是 A 级逃犯 | 暴雪山庄 · 480×864 竖屏 | 12 镜 (~62s) | [剧本](projects/ep04_three_strangers_rain/01_剧本.md) · [JSON](projects/ep04_three_strangers_rain/episodes.json) |
+| **EP05** | **《控制狂老公空难身亡，我独享30亿狂欢59分钟后门开了》**<br>砸碎定位镯换红裙狂欢 59 分钟，改签生还的老公推门冷笑，她心梗离世反上热搜“喜极而亡” | 暗黑伦理 · 480×864 竖屏 | 12 镜 (~62s) | [剧本](projects/ep05_one_hour_freedom/01_剧本.md) · [JSON](projects/ep05_one_hour_freedom/episodes.json) |
+| **EP06** | **《绑架欠薪黑心老板独子，三天后我倒贴20万求他领走》**<br>讨薪程序员绑走 8 岁熊孩子反被折磨到倒贴 20 万求爹领走，次日娃偷按爹指纹转回百万 | 荒诞喜剧 · 480×864 竖屏 | 12 镜 (~62s) | [剧本](projects/ep06_red_chief_ransom/01_剧本.md) · [JSON](projects/ep06_red_chief_ransom/episodes.json) |
+| **EP07** | **《被黑心老板逼跳28楼，我的绝地反杀竟是坠亡前0.3秒的幻觉》**<br>奇迹抓外机逃生、看仇人戴铐、拥抱妻子瞬间白光炸裂——一切皆为 0.3 秒幻觉，死攥 U 盘终成绝杀 | 烧脑悬疑 · 480×864 竖屏 | 12 镜 (~62s) | [剧本](projects/ep07_rooftop_zero_three_sec/01_剧本.md) · [JSON](projects/ep07_rooftop_zero_three_sec/episodes.json) |
 
 ---
 
@@ -89,46 +89,51 @@ AI 会严格按照 [SKILL.md](.agents/skills/minimax-drama-generator/SKILL.md) �
 
 ### 第 2 步：本地一键质检 & 文档同步
 
-无需 GPU，使用 Python 3 标准库即可完成全项门禁校验，并把 `episodes.json` 同步渲染到可读分镜表 `03_分镜脚本.md`：
+使用 Python 3.10+ 标准库，在仓库根目录执行。
 
 ```bash
-# 单部剧质检并同步分镜 Markdown
-python3 scripts/validate_and_export.py projects/ep01_fake_luxury_bag/episodes.json --sync-md
+# 单项目校验并生成分镜
+python3 scripts/validate_and_export.py projects/demo_fruit_drama/episodes.json --sync-md
 
-# 一键全库 8 部剧批量质检
-for f in projects/*/episodes.json; do
-  python3 scripts/validate_and_export.py "$f"
-done
+# 全库同步，随后只读核对
+python3 scripts/validate_and_export.py --all --sync-md
+python3 scripts/validate_and_export.py --all --strict --check-sync --check-package
 ```
 
-质检脚本会自动校验：
-- ✅ MiniMax-H3 三段式段落完整（`integrated_multimodal_description` / `overall_soundscape` / `non_diegetic_music`）
-- ✅ `use_prev_last_frame` 开关与 `<Picture 1>` 首帧引用指令双向对齐、跨场景切换防残留警告
-- ✅ `<d>[Chinese] ... </d>` 中文字数时长门禁（按 5.17s 推荐 ≤ 20 字、硬上限 24 字，防止语速崩坏）
-- ✅ 角色代号 `(S1/S2/S3)` 与资产表一致、分辨率为 16 倍数
+- 校验器检查字段类型、尺寸、采样方法、路径和编号，核对三段式 Prompt、首帧引用、角色代号、声线与台词。切场或大幅时间跳跃须断开尾帧。同场跨集续演会显示 INFO。
+- 标准镜（124 帧 @ 24 fps，约 5.17 秒）可无对白。有对白时每镜 1~2 句，推荐合计 **8~20 个汉字**，硬上限 **22 字**，双人接话合计不超过 **18 字**。短镜按时长下调上限。数字和英文会触发发音时长提示。具体公式、采样白名单和首图规则见 [工程规范](.agents/skills/minimax-drama-generator/references/minimax-h3-prompt-spec.md)。
+- `--strict` 遇到 WARN 也返回 1。`--check-sync` 逐字节比对生成的分镜。`--check-package` 检查四件套、目录名、标题、资产表画风和角色字段、场景编号，以及索引中的项目链接、剧名和镜数。剧情、构图和实际服装仍需人工复核。
 
-### 第 3 步：Colab A100 一键批量生成与无缝拼接
+### 第 3 步：Colab A100 批量生成与拼接
 
-在已准备好 `stable-diffusion.cpp`（`sd-cli`）和 `MiniMax-H3-GGUF` 权重的 Colab A100 Notebook 中：
+1. 选择 A100 运行时，准备 Python 3.10+、Pillow、可从 PATH 执行的 `ffmpeg` 和 `ffprobe`。先编译支持 MiniMax-H3 的 `stable-diffusion.cpp`，确保 `/content/stable-diffusion.cpp/build/bin/sd-cli` 可执行。仓库不含模型和安装 Notebook。
+2. 在 `/content/models/minimax_h3/` 下准备以下四个权重，保留子目录。
+   ```text
+   minimax_h3_fl2va_pruned-Q4_K.gguf
+   qwen3vl_32b_minimax_h3-Q4_K_M.gguf
+   vae/minimax_h3_video_vae_fp16.safetensors
+   vae/minimax_h3_audio_vae_fp32.safetensors
+   ```
+3. 将包含本版 `scripts/`、`colab/` 和 `projects/` 的工作区上传到 `/content/ai-video-drama`。代码发布后也可克隆同一版本。在 Cell 中执行以下命令即可按默认配置运行。可选首图放在 JSON 所在目录或其子目录。
+   ```python
+   %run /content/ai-video-drama/colab/run_from_json_cell.py
+   ```
 
-```bash
-!git clone https://github.com/study8677/ai-video-drama.git /content/ai-video-drama
-```
-
-然后把 [colab/run_from_json_cell.py](colab/run_from_json_cell.py) 的代码粘贴到执行 Cell，将 `JSON_PATH` 指向任意剧目的 `episodes.json` 运行即可：
+也可直接粘贴 [Colab 入口](colab/run_from_json_cell.py) 并修改顶部配置。Colab 默认读取 `/content/ai-video-drama/projects/demo_fruit_drama/episodes.json`，A100 估算每镜 3.5~4.5 分钟。全量出片后用 `ONLY_IDS = ["ep01_s02"]` 强制重绘，其余镜头须有可用缓存。若下游依赖旧尾帧，默认告警，设置 `CASCADE_DOWNSTREAM = True` 可沿链重绘至下一个独立开镜前，含跨集衔接。
 
 ```python
-JSON_PATH = Path("/content/ai-video-drama/projects/ep01_fake_luxury_bag/episodes.json")
-SKIP_EXISTING = True       # 断点续跑：已生成的镜头自动跳过
-ONLY_IDS = []              # 单镜精修：填 ["ep02_s03"] 改完 seed 即可只重绘这一镜
+JSON_PATH = REPO_ROOT / "projects/demo_fruit_drama/episodes.json"
+SKIP_EXISTING = True
+ONLY_IDS = []
+CASCADE_DOWNSTREAM = False
+KEEP_AVI = False
+TIMEOUT_SEC = 1200
+MEDIA_TIMEOUT_SEC = 300
 ```
 
-运行完成后自动在 `/content/outputs/<project_slug>/` 输出：
-- 🎬 每集独立成片 `*_ep01.mp4`、`*_ep02.mp4` ...
-- 🎬 全剧完整音画同步成片 `*_full.mp4`（H.264 + 32kHz 立体声 AAC）
-- 🖼️ 逐镜「左首帧 → 右尾帧」连贯性验收故事板 `*_storyboard.png`
+`SKIP_EXISTING` 仅复用经 ffprobe 解码检查且尺寸、帧率、帧数匹配的 MP4。缓存不会比对 seed 或 Prompt，修改后请指定 `ONLY_IDS` 或关闭跳过并清空列表。拼接会将不同画幅等比缩放补边，统一帧率和音频，缺音轨时补静音。每个导出视频的第一镜保留完整首帧。
 
----
+在 `/content/outputs/<project_slug>/` 查看单镜 MP4、首尾帧、推理日志、`progress.json`、多集项目的分集 MP4、`*_full.mp4`（H.264 + 32 kHz 双声道 AAC）和 `*_storyboard.png`（左首帧、右尾帧）。默认清理中间 AVI。
 
 ## 🧩 Prompt 与数据契约示例
 
@@ -137,12 +142,12 @@ ONLY_IDS = []              # 单镜精修：填 ["ep02_s03"] 改完 seed 即可�
 
 ```json
 {
-  "project_name": "亡妻的99元A货竟值1180万",
-  "project_slug": "ep01_fake_luxury_bag",
-  "style_prefix": "Modern Chinese urban suspense webtoon anime style, semi-realistic cel shading, dramatic chiaroscuro lighting",
+  "project_name": "卖水果不伤心",
+  "project_slug": "demo_fruit_drama",
+  "style_prefix": "Live-action, cinematic Chinese urban short-drama style",
   "video_config": {
-    "width": 480,
-    "height": 864,
+    "width": 864,
+    "height": 480,
     "fps": 24,
     "video_frames": 124,
     "steps": 20,
@@ -152,22 +157,31 @@ ONLY_IDS = []              # 单镜精修：填 ["ep02_s03"] 改完 seed 即可�
   "characters": [
     {
       "code": "S1",
-      "name": "周明",
-      "appearance_en": "a 32-year-old Chinese man with tired sharp eyes, dark circles, wearing a worn charcoal grey jacket",
-      "voice_en": "a gritty, weary, emotionally tense 30-year-old Chinese male baritone voice"
+      "name": "隐富水果摊主",
+      "appearance_en": "a handsome 26-year-old Chinese man with neat short black hair, wearing a clean white T-shirt and a dark green canvas apron",
+      "voice_en": "a warm, calm, slightly amused Chinese baritone voice"
+    },
+    {
+      "code": "S2",
+      "name": "红裙拜金女",
+      "appearance_en": "a stylish 25-year-old Chinese woman with long wavy dark hair, wearing a fitted red dress and holding a luxury handbag",
+      "voice_en": "a sharp, mocking young Chinese female voice"
     }
   ],
   "shots": [
     {
-      "id": "ep01_s02",
+      "id": "ep01_s01",
       "episode": 1,
-      "shot_index": 2,
-      "title": "第1集 镜2：拼夕夕A货反驳",
+      "shot_index": 1,
+      "title": "第1镜：街头羞辱",
       "scene_id": "LOC1",
-      "seed": 1102,
-      "use_prev_last_frame": true,
+      "seed": 101,
+      "use_prev_last_frame": false,
       "init_image": null,
-      "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description: [Shot 1] ... says in a gritty, weary Chinese male baritone voice (S1): <d>[Chinese] 别讹我！这是亡妻九十九块买的假包！</d> ...\n\noverall_soundscape: Palm slapping nervously on the glass counter, faint hum of the spotlight.\n\nnon_diegetic_music: Rising tense violin harmonics over a steady dark heartbeat pulse."
+      "summary_zh": "夕阳街头水果摊，红裙女抱臂居高临下嘲讽男主落魄卖水果，男主平静抬眼微笑对视。",
+      "dialogue_zh": "S2：哟，落魄到卖水果，真让人伤心啊！",
+      "end_frame_anchor_zh": "男主双手停在车厘子上，抬眼平静微笑看红裙女，镜头定格在两人隔摊对峙。",
+      "prompt": "integrated_multimodal_description: [Shot 1] Live-action, cinematic Chinese urban short-drama style, medium two-shot at a bustling street market corner during warm golden sunset. A tidy wooden fruit cart is stacked with bright red cherries, golden durians, and green grapes under a warm glowing sign reading \"不伤心水果摊\". Behind the cart stands a handsome 26-year-old Chinese man (S1) with neat short black hair, wearing a clean white T-shirt and a dark green canvas apron, calmly wiping cherries with a relaxed half-smile. Standing in front of the cart is a stylish 25-year-old Chinese woman (S2) with long wavy dark hair, wearing a fitted red dress and holding a luxury handbag. She crosses her arms, looks down scornfully at the fruit stall, and says in a sharp, mocking young Chinese female voice (S2): <d>[Chinese] 哟，落魄到卖水果，真让人伤心啊！</d> As she finishes with a smug smirk, the man (S1) pauses his hands, slowly lifts his gaze to meet her eyes, and smiles calmly as the camera holds steady on both of them across the fruit stall.\n\noverall_soundscape: Warm evening street market ambience, distant chatter of passersby, faint city traffic, soft rustle of fruit packaging.\n\nnon_diegetic_music: Light playful staccato strings with a slightly cheeky urban comedy-drama rhythm."
     }
   ]
 }
@@ -193,13 +207,14 @@ ai-video-drama/
 ├── prompts/
 │   └── douyin_drama_screenwriter.md               # 海外公版名著本土化魔改 · 抖音爆款总编剧提示词
 ├── scripts/
+│   ├── render_pipeline.py                         # 推理调度、媒体校验、拼接和故事板
 │   └── validate_and_export.py                     # 零依赖 episodes.json 质检与分镜同步工具
 ├── colab/
 │   └── run_from_json_cell.py                      # Colab A100 批量推理、断点续跑、智能拼接与故事板脚本
 └── projects/
     ├── INDEX.md                                   # 剧目总索引与批量校验指引
-    ├── demo_fruit_drama/                          # 16:9 横屏标准示例：《卖水果不伤心》
-    └── ep01_* ~ ep07_*/                           # 7 部 9:16 竖屏抖音爆款短剧标准四件套工程
+    ├── demo_fruit_drama/                          # 864×480 横屏标准示例：《卖水果不伤心》
+    └── ep01_* ~ ep07_*/                           # 7 部 480×864 竖屏抖音爆款短剧标准四件套工程
 ```
 
 ---

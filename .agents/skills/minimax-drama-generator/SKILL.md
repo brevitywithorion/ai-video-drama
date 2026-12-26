@@ -27,8 +27,8 @@ description: 将小说、故事或一句话创意转化为适配 MiniMax-H3（Co
 
 向用户确认以下 5 项参数（若用户说“你定/按默认”，直接采用括号内默认值）：
 1. **视觉风格**（默认：`Live-action, cinematic Chinese urban short-drama style` 电影感真人短剧；可选古装武侠、赛博朋克、新中式水墨动漫等）
-2. **画幅分辨率**（默认：`864x480` 横屏 16:9，与 A100 Colab 实测一致；如需竖屏抖音风可设为 `480x864`）
-3. **总集数与单集镜头数**（默认：每集 4 个连续 Shot ≈ 20 秒；可按小说篇幅规划 1~5 集）
+2. **画幅分辨率**（默认：`864x480` 横屏，与 A100 Colab 实测一致；如需竖屏抖音风可设为 `480x864`）
+3. **总集数与单集镜头数**（默认：每集 4 个连续 Shot ≈ 20.7 秒；可按小说篇幅规划 1~5 集）
 4. **情感基调**（如：反转爽剧 / 悬疑惊悚 / 甜宠轻喜 / 虐恋复仇 / 热血武侠）
 5. **项目文件夹名**（英文或拼音简写，用于 `projects/<project_slug>/`）
 
@@ -63,12 +63,12 @@ MiniMax-H3 的跨镜头视觉与音色一致性高度依赖**重复且稳定的�
 
 1. **单镜信息密度约束**：
    - 每个 Shot 只完成 **1 个核心节拍**（压迫 / 反击 / 突发事件 / 揭示 / 反转）；
-   - 中文对白 `<d>[Chinese] ... </d>` 总字数严格控制在 **8~20 个汉字**（最多不超过 24 字），保证 5 秒内吐字清晰、留有表演气口；
+   - 标准镜（124 帧 @ 24 fps，约 5.17 秒）可无对白。有对白时每镜 1~2 句，推荐合计 **8~20 个汉字**，硬上限 **22 字**，双人接话合计不超过 **18 字**。短镜按时长下调上限。
    - 严禁在同一 Shot 内塞入 3 个以上复杂连贯动作或多次大幅景别切换。
 2. **智能衔接策略（关键）**：
    - **同场景连续动作** → `use_prev_last_frame: true`，Prompt 第一行**必须**写：
      `For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.`
-   - **第一镜 / 切换新场景 / 大幅时间跳跃** → `use_prev_last_frame: false`，Prompt **不可**出现 `<Picture 1>`，需完整重新锚定场景与角色外观。
+   - **第一镜 / 切换新场景 / 大幅时间跳跃** → `use_prev_last_frame: false`，无指定首图时 Prompt **不可**出现 `<Picture 1>`，需完整重新锚定场景与角色外观。
 3. **尾帧锚点（End-Frame Anchor）**：
    - 在每个 Shot 的描述末尾，显式写出镜头结束瞬间的定格画面（人物站位、视线方向、手势、表情），下一镜开头直接顺着这个姿势继续演，衔接最自然。
 4. **完整三段式结构**：
@@ -82,10 +82,11 @@ MiniMax-H3 的跨镜头视觉与音色一致性高度依赖**重复且稳定的�
 
 ### Step 5：导出 `episodes.json` 并执行自动质检
 
-将所有镜头按标准 Schema 写入 `projects/<project_slug>/episodes.json`，然后**必须**在终端执行校验脚本：
+将所有镜头按标准 Schema 写入 `projects/<project_slug>/episodes.json`，将剧名、镜数和 JSON 链接登记到 `projects/INDEX.md`。然后**必须**在终端执行校验脚本：
 
 ```bash
-python3 scripts/validate_and_export.py projects/<project_slug>/episodes.json
+python3 scripts/validate_and_export.py projects/<project_slug>/episodes.json --sync-md
+python3 scripts/validate_and_export.py --all --strict --check-sync --check-package
 ```
 
 若校验脚本报任何 `ERROR`（如缺少三段式字段、`<Picture 1>` 与 `use_prev_last_frame` 冲突、台词超长、角色代号未对齐），**必须全部修复并重新校验通过**后才算完成。
@@ -96,5 +97,5 @@ python3 scripts/validate_and_export.py projects/<project_slug>/episodes.json
 
 向用户汇报：
 - 生成的 4 个文件链接；
-- 总镜头数、预计总时长与预估 A100 生成耗时（约 3.5~4 分钟/镜）；
-- 提醒用户：在 Colab 跑完初版后，如某一镜口型或动作不满意，只需修改 `episodes.json` 中该镜的 `seed` 或微调 `prompt`，在 Colab 设置 `ONLY_IDS = ["ep02_s02"]` 即可单独重绘并自动重新拼接全片。
+- 总镜头数、预计总时长与预估 A100 生成耗时（约 3.5~4.5 分钟/镜）；
+- Colab 默认读取 `/content/ai-video-drama/projects/demo_fruit_drama/episodes.json`，A100 估算每镜 3.5~4.5 分钟。全量出片后用 `ONLY_IDS = ["ep01_s02"]` 强制重绘，其余镜头须有可用缓存。若下游依赖旧尾帧，默认告警，设置 `CASCADE_DOWNSTREAM = True` 可沿链重绘至下一个独立开镜前，含跨集衔接。环境准备见仓库 README。
