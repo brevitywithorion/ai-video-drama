@@ -1,0 +1,37 @@
+[project]
+name = "ai-video-drama"
+version = "0.1.0"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.15,<1",
+    "pytest>=8.4,<10",
+    "pytest-cov>=7,<8",
+    "pillow>=11,<14",
+]
+colab = ["pillow>=11,<14", "ipython>=8.18,<10"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S603", "S607"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["scripts", "colab"]
+
+[tool.coverage.report]
+precision = 2
+fail_under = 90

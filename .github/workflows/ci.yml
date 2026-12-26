@@ -1,0 +1,27 @@
+name: Offline checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python3 -m pip install "ruff>=0.15,<1" "pytest>=8.4,<10" "pytest-cov>=7,<8" "pillow>=11,<14"
+      - name: Lint
+        run: ruff check .
+      - name: Validate project packages
+        run: python3 scripts/validate_and_export.py --all --strict --check-sync --check-package
+      - name: Test with branch coverage
+        run: pytest -v --cov=scripts --cov=colab --cov-branch

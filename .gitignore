@@ -7,6 +7,20 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+build/
+dist/
+
+# Local test, lint and coverage artifacts
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+uv.lock
 
 # Local secrets & env
 .env
@@ -17,3 +31,7 @@ outputs/
 *.mp4
 *.avi
 *.mov
+*_storyboard.png
+*_first.png
+*_last.png
+progress.json
