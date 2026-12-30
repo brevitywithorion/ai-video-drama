@@ -147,6 +147,26 @@ def run_shot(shot: dict, prev_last_frame: Path | None):
     return mp4_path, first_png, last_png, elapsed
 
 
+def find_missing_reusable_shots(shots: list[dict], only_ids, out_dir: Path, exists=None) -> list[tuple[str, Path]]:
+    """定向重绘前预检：返回所有未选中、但缺少可复用 MP4 的镜头 (id, 路径)。
+
+    ONLY_IDS 为空（全量渲染）时不做检查。只要求 MP4 存在，首尾帧缺失时仍可由 run_shot 从 MP4 恢复。
+    """
+    if not only_ids:
+        return []
+    exists = exists or (lambda path: path.exists())
+    selected = set(only_ids)
+    missing = []
+    for shot in shots:
+        sid = shot["id"]
+        if sid in selected:
+            continue
+        mp4_path = out_dir / f"{sid}.mp4"
+        if not exists(mp4_path):
+            missing.append((sid, mp4_path))
+    return missing
+
+
 def concat_shots(shot_records: list[dict], output_mp4: Path, fps: int = 24):
     """智能拼接：仅对 I2VA 尾帧衔接镜头裁去 1 帧(1/fps 秒)消除衔接定格，切场镜保留完整首帧"""
     trim_sec = round(1.0 / fps, 3)  # 24fps -> 0.042s
@@ -179,6 +199,14 @@ def concat_shots(shot_records: list[dict], output_mp4: Path, fps: int = 24):
 t_all = time.time()
 prev_last = None
 results = []
+
+missing_reusable = find_missing_reusable_shots(SHOTS, ONLY_IDS, OUT_DIR)
+if missing_reusable:
+    missing_lines = "\n".join(f"  - {sid}: {path}" for sid, path in missing_reusable)
+    raise FileNotFoundError(
+        f"ONLY_IDS 模式下缺少 {len(missing_reusable)} 个需复用的已有镜头，尚未开始生成：\n"
+        f"{missing_lines}\n请先跑完全量或补齐这些镜头"
+    )
 
 for shot in SHOTS:
     mp4_p, first_p, last_p, dur_s = run_shot(shot, prev_last)
